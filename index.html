@@ -63,6 +63,19 @@ body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-h
 .page-content{padding:20px 24px;flex:1}
 .pg{display:none}.pg.active{display:block}
 .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.recon-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.recon-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.recon-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.recon-ic{width:34px;height:34px;border-radius:9px;background:rgba(26,86,219,.1);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.recon-title{font-size:13px;font-weight:700;color:var(--text)}
+.recon-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.recon-badge{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg,#f1f5f9);color:var(--text3);white-space:nowrap}
+.recon-badge.ok{background:var(--green-bg);color:var(--green)}.recon-badge.bad{background:var(--red-bg);color:var(--red)}
+.recon-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px;color:var(--text2)}
+.recon-line b{font-family:'DM Mono',monospace;white-space:nowrap;color:var(--text)}
+.recon-line.total{border-bottom:0;border-top:2px solid var(--border);margin-top:4px;padding-top:10px;font-weight:700;color:var(--text)}
+.recon-note{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.45}
+@media(max-width:768px){.recon-row{grid-template-columns:1fr}}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;box-shadow:var(--shadow)}
 .kpi-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px}
 .kpi-val{font-size:24px;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:-.5px}
@@ -244,7 +257,7 @@ input[type=file]{display:none}
           <div class="date-range" id="drow"><input type="date" id="dfrom" onchange="applyCustom()"><input type="date" id="dto" onchange="applyCustom()"></div>
         </div>
         <div class="kpi-row">
-          <div class="kpi green"><div class="kpi-label"><i class="fas fa-arrow-trend-up"></i> Total Inntekt</div><div class="kpi-val af" id="s-inc">0,00 kr</div><div class="kpi-sub">Agder Taxi + Bank</div></div>
+          <div class="kpi green"><div class="kpi-label"><i class="fas fa-arrow-trend-up"></i> Total Inntekt</div><div class="kpi-val af" id="s-inc">0,00 kr</div><div class="kpi-sub" id="s-inc-sub">Agder Taxi + Bank</div></div>
           <div class="kpi red"><div class="kpi-label"><i class="fas fa-arrow-trend-down"></i> Total Utgifter</div><div class="kpi-val af" id="s-exp">0,00 kr</div><div class="kpi-sub">Ekskl. interne overføringer</div></div>
           <div class="kpi blue"><div class="kpi-label"><i class="fas fa-scale-balanced"></i> Driftsresultat</div><div class="kpi-val af" id="s-net">0,00 kr</div><div class="kpi-sub">Inntekt − Utgifter</div></div>
         </div>
@@ -252,6 +265,24 @@ input[type=file]{display:none}
           <div class="kpi amber"><div class="kpi-label"><i class="fas fa-percent"></i> MVA 12%</div><div class="kpi-val af" id="s-mva12">0,00 kr</div><div class="kpi-sub">Skyldig MVA lav sats</div></div>
           <div class="kpi amber"><div class="kpi-label"><i class="fas fa-percent"></i> MVA 25%</div><div class="kpi-val af" id="s-mva25">0,00 kr</div><div class="kpi-sub">Skyldig MVA høy sats</div></div>
           <div class="kpi purple"><div class="kpi-label"><i class="fas fa-hand-holding-dollar"></i> Netto etter MVA</div><div class="kpi-val af" id="s-netmva">0,00 kr</div><div class="kpi-sub">Etter MVA betalt</div></div>
+        </div>
+        <div class="recon-row" id="recon-row">
+          <div class="recon-card">
+            <div class="recon-head"><span class="recon-ic">⇄</span><div><div class="recon-title">Avstemming Agder Taxi (07000) ↔ DNB</div><div class="recon-sub">Netto fra fakturaer skal være lik det som kom inn på konto</div></div><span class="recon-badge" id="rc-badge">—</span></div>
+            <div class="recon-line"><span>Netto utbetalt ifølge Agder-fakturaer</span><b class="af" id="rc-agnet">0,00 kr</b></div>
+            <div class="recon-line"><span>Mottatt på DNB fra Agder Taxi</span><b class="af" id="rc-bkag">0,00 kr</b></div>
+            <div class="recon-line total"><span>Differanse</span><b class="af" id="rc-diff">0,00 kr</b></div>
+            <div class="recon-note" id="rc-note"></div>
+          </div>
+          <div class="recon-card">
+            <div class="recon-head"><span class="recon-ic">🏦</span><div><div class="recon-title">Bankbeholdning DNB</div><div class="recon-sub" id="rc-bal-sub">Inngående saldo + inn − ut</div></div></div>
+            <div class="recon-line"><span>Inngående saldo</span><b class="af" id="rc-ob">0,00 kr</b></div>
+            <div class="recon-line"><span>+ Innbetalt på konto</span><b class="af" id="rc-in" style="color:var(--green)">0,00 kr</b></div>
+            <div class="recon-line"><span>− Betalt fra konto</span><b class="af" id="rc-out" style="color:var(--red)">0,00 kr</b></div>
+            <div class="recon-line"><span>− Overført til egen konto</span><b class="af" id="rc-tr" style="color:var(--teal)">0,00 kr</b></div>
+            <div class="recon-line total"><span>= Beregnet saldo</span><b class="af" id="rc-bal">0,00 kr</b></div>
+            <div class="recon-note" id="rc-ob-note"></div>
+          </div>
         </div>
         <div class="intern-box" id="intern-box" style="display:none">
           <div class="intern-box-head">
@@ -392,6 +423,7 @@ input[type=file]{display:none}
               <button class="btn btn-success" onclick="saveE('income')"><i class="fas fa-plus-circle"></i> Lagre inntekt</button>
               <button class="btn btn-danger" onclick="saveE('expense')"><i class="fas fa-minus-circle"></i> Lagre utgift</button>
               <button class="btn" style="background:var(--teal);color:#fff;border-color:var(--teal)" onclick="saveE('transfer')"><i class="fas fa-arrows-rotate"></i> Lagre intern overføring</button>
+              <button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="saveE('opening')" title="Saldo på bankkontoen ved årets start. Telles ikke som inntekt."><i class="fas fa-building-columns"></i> Lagre inngående saldo</button>
               <button class="btn btn-outline" onclick="clearForm()"><i class="fas fa-times"></i> Nullstill</button>
             </div>
           </div>
@@ -488,7 +520,7 @@ input[type=file]{display:none}
       <input type="hidden" id="m-eid"><input type="hidden" id="m-etype">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">📅 Dato</label><input type="date" id="m-edate" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0f172a"></div><div><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">💰 Beløp (kr)</label><input type="number" id="m-eamt" placeholder="0.00" step="0.01" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;font-family:'DM Mono',monospace;font-weight:600;outline:none;color:#0f172a"></div></div>
       <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">📂 Konto</label><select id="m-ecat" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0f172a;background:#fff"><optgroup label="INNTEKT"><option value="3030">3030 · Kjøreinntekter</option><option value="3031">3031 · Kontant</option><option value="3032">3032 · NAV</option><option value="3033">3033 · Skole</option><option value="3039">3039 · Bomtur</option><option value="3110">3110 · Tips</option></optgroup><optgroup label="UTGIFTER"><option value="5000">5000 · Lønn</option><option value="5092">5092 · Feriepenger</option><option value="5400">5400 · Arbeidsgiveravgift</option><option value="5920">5920 · Yrkesskadeforsikring</option><option value="6010">6010 · Avskrivning</option><option value="6705">6705 · Regnskapshonorar</option><option value="6755">6755 · Sentralavgift</option><option value="6800">6800 · Kontorrekvisita</option><option value="6900">6900 · Telefon</option><option value="6907">6907 · Datakommunikasjon</option><option value="7000">7000 · Drivstoff</option><option value="7020">7020 · Vedlikehold</option><option value="7040">7040 · Forsikring</option><option value="7140">7140 · Reisekostnad</option><option value="7400">7400 · Kontingent</option><option value="7770">7770 · Bank/kortgebyr</option><option value="7790">7790 · Annen kostnad</option><option value="7791">7791 · Spesialtur</option><option value="7792">7792 · Generell kreditt</option><option value="7793">7793 · Pasienttransport</option><option value="7794">7794 · Ikke møtt</option><option value="7795">7795 · Adm. gebyr</option><option value="7796">7796 · Faktura Agder Taxi</option><option value="7797">7797 · Kontoutskrift</option><option value="7798">7798 · Annen fradragsberettiget</option><option value="7799">7799 · Annen kostnad uten MVA</option></optgroup><optgroup label="INTERN OVERFØRING"><option value="9999">9999 · Intern overføring (Eigen konto)</option></optgroup></select></div>
-      <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">🏷️ Type</label><select id="m-etype-sel" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0f172a;background:#fff"><option value="income">↑ Inntekt</option><option value="expense">↓ Utgift</option><option value="transfer">↔ Intern overføring</option></select></div>
+      <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">🏷️ Type</label><select id="m-etype-sel" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0f172a;background:#fff"><option value="income">↑ Inntekt</option><option value="expense">↓ Utgift</option><option value="transfer">↔ Intern overføring</option><option value="opening">🏦 Inngående saldo</option></select></div>
       <div style="margin-bottom:20px"><label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px">📝 Beskrivelse</label><input type="text" id="m-edesc" placeholder="Beskriv transaksjonen..." style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0f172a"></div>
       <div style="display:flex;gap:8px"><button onclick="saveModal()" style="flex:1;padding:11px;background:#1a56db;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><i class="fas fa-save"></i> Lagre endringer</button><button onclick="closeModal()" style="padding:11px 18px;background:transparent;color:#475569;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Avbryt</button></div>
     </div>
@@ -550,14 +582,54 @@ function isInternOverforing(e){
   return false;
 }
 
+function isOpening(e){return e.type==='opening';}
+function isAgderPayout(e){if(e.type!=='income'||e.source==='agder'||isInternOverforing(e))return false;if(isAgderEntry(e))return false;const d=(e.description||'').toLowerCase();return d.includes('agder taxi')||d.includes('07000');}
+function hasAgderInvoices(yr){return entries.some(e=>isAgderEntry(e)&&e.type==='income'&&(!yr||(e.date||'').startsWith(yr)));}
+function notInResult(e){return isOpening(e)||(isAgderPayout(e)&&hasAgderInvoices((e.date||'').substring(0,4)));}
+
 function isAgderEntry(e){if(e.source==='agder')return true;if(e.source==='bank'||e.source==='konto1520')return false;if((e.billNr||'')!=='')return true;if(e.carId&&e.carId.startsWith('AG'))return true;const d=(e.description||'').toLowerCase();if(d.includes('netto utbetalt'))return true;if(d.includes('faktura #'))return true;if(d.includes('inntekt total')&&d.includes('agder'))return true;if(d.includes('utgifter total')&&d.includes('agder'))return true;if(d.includes('tt rogaland'))return true;if(d.includes('emv n ag-'))return true;const bankKW=['santander','skatteetaten','skatteinnkrevin','fortum','nextgentel','autosync','gjensidige','tryg','vibb','kontoregulering','omkostninger','uno-x','tesla','wash world','telenor','telia','leringsverkstedet','tyholmen','arendal kommune','msg cleaning','lyse','dnb livsforsikring','ra forsikring','kamal','haytham','altaieb','salad ahmed','eviny'];if(bankKW.some(k=>d.includes(k)))return false;return false;}
 
-function checkDoubleCount(list){const bankAgderIncome=list.filter(e=>!isAgderEntry(e)&&!isInternOverforing(e)&&e.type==='income'&&(e.description||'').toLowerCase().includes('agder taxi'));const agderFakturaEntries=list.filter(e=>isAgderEntry(e));const warn=E('double-count-warning');if(bankAgderIncome.length>0&&agderFakturaEntries.length>0){CL(warn,'hidden',false);const bkTotal=bankAgderIncome.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);const agTotal=agderFakturaEntries.filter(e=>e.type==='income').reduce((s,e)=>s+(parseFloat(e.amount)||0),0);E('double-count-msg').textContent=`Du har importert både Bank PDF (Agder Taxi inntekt: ${fmt(bkTotal)}) og Agder Taxi faktura (${fmt(agTotal)}). Dette teller inntekten to ganger! Slett ett.`;}else{CL(warn,'hidden',true);}}
+function checkDoubleCount(list){const w=E('double-count-warning');if(w)CL(w,'hidden',true);return;const bankAgderIncome=list.filter(e=>!isAgderEntry(e)&&!isInternOverforing(e)&&e.type==='income'&&(e.description||'').toLowerCase().includes('agder taxi'));const agderFakturaEntries=list.filter(e=>isAgderEntry(e));const warn=E('double-count-warning');if(bankAgderIncome.length>0&&agderFakturaEntries.length>0){CL(warn,'hidden',false);const bkTotal=bankAgderIncome.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);const agTotal=agderFakturaEntries.filter(e=>e.type==='income').reduce((s,e)=>s+(parseFloat(e.amount)||0),0);E('double-count-msg').textContent=`Du har importert både Bank PDF (Agder Taxi inntekt: ${fmt(bkTotal)}) og Agder Taxi faktura (${fmt(agTotal)}). Dette teller inntekten to ganger! Slett ett.`;}else{CL(warn,'hidden',true);}}
+
+function renderRecon(list){
+  if(!E('recon-row'))return;
+  const sum=a=>a.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
+  const ag=list.filter(e=>isAgderEntry(e)&&!isInternOverforing(e));
+  const agNet=sum(ag.filter(e=>e.type==='income'))-sum(ag.filter(e=>e.type==='expense'));
+  const bk=list.filter(e=>!isAgderEntry(e)&&!isOpening(e));
+  const bkAg=sum(bk.filter(e=>isAgderPayout(e)));
+  const diff=bkAg-agNet;
+  const hasAg=ag.length>0,hasPay=bkAg>0;
+  T('rc-agnet',fmt(agNet));T('rc-bkag',fmt(bkAg));
+  T('rc-diff',(Math.abs(diff)<1?'':diff>0?'+':'−')+fmt(diff));
+  const badge=E('rc-badge'),note=E('rc-note');
+  if(!hasAg&&!hasPay){badge.className='recon-badge';badge.textContent='Ingen data';note.textContent='Importer Agder Taxi-faktura og DNB-kontoutskrift for samme periode.';E('rc-diff').style.color='var(--text3)';}
+  else if(!hasAg){badge.className='recon-badge bad';badge.textContent='Mangler faktura';note.textContent='Det er kommet penger fra Agder Taxi på DNB, men ingen Agder-faktura er importert. Beløpet telles foreløpig som inntekt.';E('rc-diff').style.color='var(--red)';}
+  else if(!hasPay){badge.className='recon-badge bad';badge.textContent='Mangler bank';note.textContent='Agder-faktura er importert, men ingen utbetaling fra Agder Taxi er funnet på DNB i perioden.';E('rc-diff').style.color='var(--red)';}
+  else if(Math.abs(diff)<1){badge.className='recon-badge ok';badge.textContent='✓ Stemmer';note.textContent='Utbetalingene fra Agder Taxi på DNB telles ikke som inntekt en gang til — inntekten kommer fra fakturaene.';E('rc-diff').style.color='var(--green)';}
+  else{badge.className='recon-badge bad';badge.textContent='⚠ Avvik';note.textContent='Sjekk om en faktura eller en utbetaling mangler, eller om utbetalingen kom i neste måned.';E('rc-diff').style.color='var(--red)';}
+  // bank balance
+  const dates=list.map(e=>e.date||'').filter(Boolean).sort();
+  const yr=(dates[dates.length-1]||String(new Date().getFullYear())).substring(0,4);
+  const obs=entries.filter(e=>isOpening(e)&&(e.date||'').startsWith(yr));
+  const ob=sum(obs);
+  const inn=sum(bk.filter(e=>e.type==='income'&&!isInternOverforing(e)));
+  const out=sum(bk.filter(e=>e.type==='expense'&&!isInternOverforing(e)));
+  const tr=sum(list.filter(e=>isInternOverforing(e)&&!isOpening(e)));
+  const bal=ob+inn-out-tr;
+  T('rc-ob',fmt(ob));T('rc-in','+'+fmt(inn));T('rc-out','−'+fmt(out));T('rc-tr','−'+fmt(tr));
+  T('rc-bal',(bal<0?'−':'')+fmt(bal));E('rc-bal').style.color=bal>=0?'var(--accent)':'var(--red)';
+  T('rc-bal-sub','År '+yr+' · inngående saldo + inn − ut');
+  E('rc-ob-note').textContent=obs.length?'Inngående saldo er ikke inntekt — den vises bare her.':'Ingen inngående saldo for '+yr+'. Registrer den under Registrer → «Lagre inngående saldo» (saldo per 01.01.'+yr+').';
+  if(amtHid)document.querySelectorAll('#recon-row .af').forEach(x=>x.classList.add('ha'));
+  const sub=E('s-inc-sub');if(sub)sub.textContent=hasAg&&hasPay?'Agder-fakturaer + øvrig bank (utbet. fra Agder ikke dobbelt)':'Agder Taxi + Bank';
+}
 
 function renderDash(list){
   checkDoubleCount(list);
-  const internList=list.filter(e=>isInternOverforing(e));
-  const realList=list.filter(e=>!isInternOverforing(e));
+  const internList=list.filter(e=>isInternOverforing(e)&&!isOpening(e));
+  const realList=list.filter(e=>!isInternOverforing(e)&&!notInResult(e));
+  renderRecon(list);
   const agder=realList.filter(e=>isAgderEntry(e));
   const bank=realList.filter(e=>!isAgderEntry(e));
   let inc=0,exp=0,mva12=0,mva25=0;
@@ -681,12 +753,12 @@ function filterAT(q){atSearchQ=q.toLowerCase();renderATTable(entries.filter(e=>i
 function filterBK(q){bkSearchQ=q.toLowerCase();renderBKTable(entries.filter(e=>!isAgderEntry(e)));}
 
 function makeRow(e){
-  const a=parseFloat(e.amount)||0,isI=e.type==='income',isT=isInternOverforing(e),isZero=a===0;
+  const a=parseFloat(e.amount)||0,isO=isOpening(e),isP=isAgderPayout(e)&&hasAgderInvoices((e.date||'').substring(0,4)),isI=e.type==='income'||isO,isT=isInternOverforing(e),isZero=a===0;
   const tr=document.createElement('tr');
   if(isZero)tr.style.background='#fffbeb';
-  if(isT)tr.style.background='rgba(8,145,178,.06)';
-  const amtCell=isZero?`<span style="color:#d97706;font-weight:600;font-size:12px">⚠️ 0,00 kr</span>`:`<span class="td-amt af${amtHid?' ha':''}" style="color:${isT?'var(--teal)':isI?'var(--green)':'var(--red)'}">${isT?'↔':isI?'+':'-'}${fmt(a)}</span>`;
-  const typeBadge=isT?'<span class="badge teal" style="font-size:10px">↔ Intern overf.</span>':isI?'<span class="badge inc">↑ Inntekt</span>':'<span class="badge exp">↓ Utgift</span>';
+  if(isT)tr.style.background='rgba(8,145,178,.06)';if(isO||isP)tr.style.background='rgba(26,86,219,.05)';
+  const amtCell=isZero?`<span style="color:#d97706;font-weight:600;font-size:12px">⚠️ 0,00 kr</span>`:`<span class="td-amt af${amtHid?' ha':''}" style="color:${isO||isP?'var(--accent)':isT?'var(--teal)':isI?'var(--green)':'var(--red)'}">${isO?'':isT?'↔':isI?'+':'-'}${fmt(a)}</span>`;
+  const typeBadge=isO?'<span class="badge" style="font-size:10px;background:rgba(26,86,219,.1);color:var(--accent)">🏦 Inngående saldo</span>':isP?'<span class="badge" style="font-size:10px;background:rgba(26,86,219,.1);color:var(--accent)">⇄ Utbetaling fra Agder Taxi</span>':isT?'<span class="badge teal" style="font-size:10px">↔ Intern overf.</span>':isI?'<span class="badge inc">↑ Inntekt</span>':'<span class="badge exp">↓ Utgift</span>';
   tr.innerHTML=`<td class="td-date">${e.date||'—'}</td><td class="td-cat">${e.category||'—'}</td><td><div class="td-desc" title="${e.description||''}">${e.description||'—'}</div>${e.billNr?`<span class="badge purple" style="margin-top:3px;display:inline-flex">📄 #${e.billNr}</span>`:''}</td><td>${typeBadge}${isZero?'<span class="badge amber" style="margin-left:4px">Beløp mangler</span>':''}</td><td>${e.carId?`<span class="badge amber" style="font-size:10px">${e.carId}</span>`:'<span style="color:var(--text3)">—</span>'}</td><td>${amtCell}</td><td><div class="td-actions"><button class="ico-btn" onclick="editE('${e.id}')"><i class="fas fa-edit"></i></button><button class="ico-btn del" onclick="delE('${e.id}')"><i class="fas fa-trash"></i></button></div></td>`;
   return tr;
 }
@@ -709,7 +781,7 @@ function renderResultat(){
   if(btnCon){if(repSelectedMonths.size===0&&allMonths.length)allMonths.forEach(m=>repSelectedMonths.add(m));btnCon.innerHTML=allMonths.map(m=>{const active=repSelectedMonths.has(m);return`<button class="rep-mbtn filter-chip${active?' active':''}" data-m="${m}" onclick="toggleRepMonth('${m}')">${MNAMES[parseInt(m)]}</button>`;}).join('');}
   const selMonths=[...repSelectedMonths].sort();
   if(!selMonths.length){con.innerHTML='<div class="empty-state"><i class="fas fa-chart-bar"></i><h3>Velg en periode</h3></div>';return;}
-  const filtered=entries.filter(e=>{const ym=e.date||'';return ym.startsWith(year)&&repSelectedMonths.has(ym.substring(5,7))&&!isInternOverforing(e);});
+  const filtered=entries.filter(e=>{const ym=e.date||'';return ym.startsWith(year)&&repSelectedMonths.has(ym.substring(5,7))&&!isInternOverforing(e)&&!notInResult(e);});
   const internFiltered=entries.filter(e=>{const ym=e.date||'';return ym.startsWith(year)&&repSelectedMonths.has(ym.substring(5,7))&&isInternOverforing(e);});
   const byKonto={};filtered.forEach(e=>{const cat=String(e.category||'7798');const a=parseFloat(e.amount)||0;const isInc=e.type==='income';if(!byKonto[cat])byKonto[cat]={inc:0,exp:0};if(isInc)byKonto[cat].inc+=a;else byKonto[cat].exp+=a;});
   let totalMva12=0,totalMva25=0;filtered.forEach(e=>{if(isAgderEntry(e)){totalMva12+=parseFloat(e.mva12Exact)||0;totalMva25+=parseFloat(e.mva25Exact)||0;}});
@@ -732,7 +804,7 @@ function printResultat(){const year=E('rep-year')?.value||'';const con=E('result
 function renderBills(){const con=E('billlist');if(!con)return;const q=(V('bilsearch')||'').toLowerCase();const filtered=bills.filter(b=>!q||String(b.invNr||'').includes(q)||String(b.date||'').includes(q));if(!filtered.length){con.innerHTML='<div class="empty-state"><i class="fas fa-file-invoice"></i><h3>Ingen fakturaer</h3><p>Importer Agder Taxi PDF for å lagre fakturaer</p></div>';return;}con.innerHTML='';filtered.forEach(b=>{const netto=b.nettoAfterMva||0,isPos=netto>=0;const d=document.createElement('div');d.className='bill-card';d.innerHTML=`<div class="bill-card-head"><div style="display:flex;align-items:center;gap:8px"><span class="badge info">📄 Faktura #${b.invNr}</span><span class="badge amber">${b.date}</span>${b.payDate?`<span style="font-size:12px;color:var(--text3)">Utbet: ${b.payDate}</span>`:''}</div><button class="btn btn-outline btn-sm" style="color:var(--red);border-color:var(--red)" onclick="delBill('${b.invNr}')"><i class="fas fa-trash"></i> Slett</button></div><div class="bill-card-body" style="padding:12px 16px"><div style="text-align:center;margin-bottom:10px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Netto utbetalt</div><div style="font-size:28px;font-weight:700;font-family:'DM Mono',monospace;color:${isPos?'var(--green)':'var(--red)'}">${isPos?'+':''}${fmt(netto)}</div></div><div class="bill-kpi-row"><div class="bill-kpi"><small>Brutto</small><b>${fmt(b.rawTotal||0)}</b></div><div class="bill-kpi"><small>MVA totalt</small><b style="color:var(--red)">−${fmt(b.totalMva||0)}</b></div><div class="bill-kpi"><small>Poster</small><b>${b.entryCount||0}</b></div></div></div>`;con.appendChild(d);});}
 function delBill(invNr){if(!confirm('Slett faktura #'+invNr+'?'))return;const u=auth.currentUser;if(!u)return;db.ref('bills/'+u.uid+'/'+invNr).remove().then(()=>{bills=bills.filter(b=>b.invNr!==invNr);renderBills();});}
 
-function saveE(type){const u=auth.currentUser;if(!u)return;const eid=V('eid');const cat=V('ecat');const entry={date:V('edate'),category:cat,description:V('edesc'),amount:parseFloat(V('eamt'))||0,type,source:'bank'};if(!entry.date||!entry.amount)return alert('Fyll inn dato og beløp!');const ref=eid?db.ref('entries/'+u.uid+'/'+eid):db.ref('entries/'+u.uid).push();ref.set(entry).then(()=>{clearForm();showPg('dash');}).catch(err=>alert(err.message));}
+function saveE(type){const u=auth.currentUser;if(!u)return;const eid=V('eid');const cat=V('ecat');const entry={date:V('edate'),category:type==='opening'?'IB':cat,description:V('edesc')||(type==='opening'?'Inngående saldo '+(V('edate')||'').substring(0,4):''),amount:parseFloat(V('eamt'))||0,type,source:'bank'};if(!entry.date||!entry.amount)return alert('Fyll inn dato og beløp!');const ref=eid?db.ref('entries/'+u.uid+'/'+eid):db.ref('entries/'+u.uid).push();ref.set(entry).then(()=>{clearForm();showPg('dash');}).catch(err=>alert(err.message));}
 function clearForm(){E('eid').value='';E('edate').value='';E('edesc').value='';E('eamt').value='';}
 function delE(id){if(!confirm('Slett denne transaksjonen?'))return;db.ref('entries/'+auth.currentUser.uid+'/'+id).remove();}
 function editE(id){const e=entries.find(x=>x.id===id);if(!e)return;E('m-eid').value=id;E('m-edate').value=e.date||'';E('m-ecat').value=e.category||'3030';E('m-edesc').value=e.description||'';E('m-eamt').value=e.amount||'';E('m-etype-sel').value=e.type||'expense';E('edit-modal').style.display='flex';}
